@@ -142,7 +142,7 @@ export default function WorkspaceDesigner() {
         <div className={`lg:flex-1 overflow-hidden ${
           mobileView === "preview" ? "flex flex-col w-full" : "hidden lg:flex lg:flex-col"
         }`}>
-          <WorkspacePreview workspace={workspace} onRemove={handleRemove} />
+          <WorkspacePreview workspace={workspace} onRemove={handleRemove} onSelect={handleSelect} />
         </div>
 
         {/* RIGHT — Summary Panel */}

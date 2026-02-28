@@ -118,9 +118,21 @@ export default function ProductSelector({ workspace, onSelect, onRemove, totalMo
           return (
             <div
               key={product.id}
+              draggable={!monitorsFull}
+              onDragStart={(e) => {
+                if (monitorsFull) return;
+                e.dataTransfer.setData("application/json", JSON.stringify(product));
+                e.dataTransfer.effectAllowed = "copy";
+              }}
+              onClick={() => {
+                if (monitorsFull) return;
+                if (selected && product.mode === "toggle") onRemove(product.id);
+                else if (selected && product.mode === "radio") onRemove(product.id);
+                else onSelect(product);
+              }}
               className={`group relative rounded-xl border overflow-hidden transition-all duration-200 ${
                 selected
-                  ? "border-emerald-300 bg-emerald-50/80 shadow-md shadow-emerald-500/10"
+                  ? "border-emerald-300 bg-emerald-50/80 shadow-md shadow-emerald-500/10 cursor-pointer"
                   : monitorsFull
                   ? "border-gray-200 bg-gray-50 opacity-40 cursor-not-allowed"
                   : "border-gray-200 bg-white hover:border-emerald-300 hover:shadow-lg hover:shadow-emerald-500/5 cursor-pointer"
@@ -154,15 +166,8 @@ export default function ProductSelector({ workspace, onSelect, onRemove, totalMo
 
               {/* Product info */}
               <div className="p-3">
-                {/* Clickable selection area */}
-                <div
-                  onClick={() => {
-                    if (monitorsFull) return;
-                    if (selected && product.mode === "toggle") onRemove(product.id);
-                    else if (selected && product.mode === "radio") onRemove(product.id);
-                    else onSelect(product);
-                  }}
-                >
+                {/* Product name + description */}
+                <div>
                   <p className="text-sm font-semibold text-gray-800 leading-tight">
                     {product.name}
                   </p>

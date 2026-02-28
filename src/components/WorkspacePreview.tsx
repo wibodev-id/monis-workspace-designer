@@ -1,10 +1,12 @@
 "use client";
 
-import type { Workspace } from "@/types";
+import { useState } from "react";
+import type { Product, Workspace } from "@/types";
 
 interface Props {
   workspace: Workspace;
   onRemove: (productId: string) => void;
+  onSelect: (product: Product) => void;
 }
 
 function RemoveBtn({ onClick }: { onClick: () => void }) {
@@ -18,7 +20,32 @@ function RemoveBtn({ onClick }: { onClick: () => void }) {
   );
 }
 
-export default function WorkspacePreview({ workspace, onRemove }: Props) {
+export default function WorkspacePreview({ workspace, onRemove, onSelect }: Props) {
+  const [isDragOver, setIsDragOver] = useState(false);
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "copy";
+    setIsDragOver(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    // only clear if leaving the preview area entirely
+    if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+      setIsDragOver(false);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(false);
+    try {
+      const product: Product = JSON.parse(e.dataTransfer.getData("application/json"));
+      onSelect(product);
+    } catch {
+      // ignore invalid drag data
+    }
+  };
   const desk = Array.from(workspace.values()).find((i) => i.product.category === "desk");
   const chair = Array.from(workspace.values()).find((i) => i.product.category === "chair");
   const monitors = Array.from(workspace.values()).filter((i) => i.product.category === "monitor");
@@ -37,11 +64,26 @@ export default function WorkspacePreview({ workspace, onRemove }: Props) {
   const isElecDesk = desk?.product.id === "desk-elec";
 
   return (
-    <div className="relative flex flex-col items-center justify-center h-full w-full overflow-hidden select-none glare-preview">
+    <div
+      className={`relative flex flex-col items-center justify-center h-full w-full overflow-hidden select-none glare-preview transition-all duration-200 ${isDragOver ? "ring-2 ring-inset ring-emerald-400" : ""}`}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+    >
       {/* Subtle green ambient glow */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[600px] h-[400px] rounded-full bg-emerald-400/[0.04] blur-3xl" />
       </div>
+
+      {/* Drag-over overlay */}
+      {isDragOver && (
+        <div className="absolute inset-0 z-30 flex items-center justify-center pointer-events-none">
+          <div className="bg-emerald-50/90 border-2 border-dashed border-emerald-400 rounded-2xl px-10 py-5 shadow-lg backdrop-blur-sm animate-fadeIn">
+            <p className="text-emerald-600 font-bold text-base text-center">Drop to add to workspace</p>
+            <p className="text-emerald-400 text-xs text-center mt-1">Release to place item</p>
+          </div>
+        </div>
+      )}
 
       {isEmpty ? (
         <div className="text-center z-10 animate-pulse">
@@ -257,7 +299,7 @@ export default function WorkspacePreview({ workspace, onRemove }: Props) {
       {/* Scene hint */}
       {!isEmpty && (
         <p className="absolute bottom-4 text-[10px] text-gray-300 font-mono z-10">
-          front view &bull; hover items to remove
+          front view &bull; drag or click cards to add &bull; hover to remove
         </p>
       )}
     </div>
