@@ -2,7 +2,7 @@
 
 An interactive workspace configurator for **monis.rent**, a company that rents premium office equipment to digital nomads in Bali, Indonesia.
 
-🔗 **Live Demo:** _[add Vercel URL here after deploy]_
+🔗 **Live Demo:** https://monis-workspace-designer-htsja0fl7-wibodevid-1681s-projects.vercel.app
 
 ---
 
